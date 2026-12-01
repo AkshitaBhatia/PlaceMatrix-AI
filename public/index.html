@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placematrix AI - Enterprise Campus Recruitment & Skill Analytics Platform</title>
+  <meta name="description" content="Enterprise AI-Powered Placement Management Platform featuring automated candidate matching, skill gap analytics, ATS resume optimization, and placement drive management.">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/ai.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <a href="#" class="brand-logo" onclick="app.showHome()">
+        <svg class="brand-svg-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="48" height="48" rx="10" fill="url(#brand-grad)" />
+          <path d="M24 12L37 19L24 26L11 19L24 12Z" fill="#FFFFFF" />
+          <path d="M16 23.5V30.5C16 32.5 19.5 34.5 24 34.5C28.5 34.5 32 32.5 32 30.5V23.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="37" cy="24" r="2.5" fill="#38BDF8" />
+          <circle cx="24" cy="34.5" r="2" fill="#38BDF8" />
+          <defs>
+            <linearGradient id="brand-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#4F46E5" />
+              <stop offset="1" stop-color="#0284C7" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <span class="brand-title">Placematrix<span class="gradient-text">AI</span></span>
+          <span class="brand-tag">Enterprise</span>
+        </div>
+      </a>
+
+      <!-- Header Right Controls (Overflow Menu & User Badge) -->
+      <div class="header-actions">
+        <!-- Overflow menu (three dots) -->
+        <div class="header-overflow">
+          <button id="header-overflow-btn" class="overflow-btn" onclick="app.toggleHeaderMenu()" aria-label="More options">⋮</button>
+          <div id="header-overflow-menu" class="overflow-menu" role="menu" aria-hidden="true">
+            <div class="overflow-section">
+              <div class="overflow-title">Quick Test</div>
+              <button class="overflow-item" onclick="auth.loginDemo('student')">Student</button>
+              <button class="overflow-item" onclick="auth.loginDemo('company')">Recruiter</button>
+              <button class="overflow-item" onclick="auth.loginDemo('admin')">Admin</button>
+            </div>
+            <div class="overflow-section">
+              <div class="overflow-title">Theme</div>
+              <button class="overflow-item" onclick="app.setTheme('light')">Light</button>
+              <button class="overflow-item" onclick="app.setTheme('dark')">Dark</button>
+              <button class="overflow-item" onclick="app.setTheme('system')">System</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="user-badge-container" style="display: none;">
+          <div class="user-badge">
+            <span id="user-display-name">User Name</span>
+            <span id="user-role-pill" class="role-pill role-student">Student</span>
+          </div>
+        </div>
+        <button id="auth-action-btn" class="btn btn-secondary btn-sm" onclick="app.showAuthModal()">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tab Bar -->
+  <nav class="app-nav" id="main-navbar" style="display: none;">
+    <div class="nav-container" id="nav-tabs-container">
+      <!-- Tabs populated dynamically based on role -->
+    </div>
+  </nav>
+
+  <!-- Main View Layout Area -->
+  <main class="main-layout" id="main-content">
+    
+    <!-- AUTH VIEW (When not logged in) -->
+    <section id="view-auth" class="glass-card" style="max-width: 480px; margin: 3rem auto; padding: 2.25rem;">
+      <div style="text-align: center; margin-bottom: 1.75rem;">
+        <h2 style="font-size: 1.6rem;">Sign In to <span class="gradient-text">Placematrix AI</span></h2>
+        <p style="color: var(--text-secondary); font-size: 0.88rem; margin-top: 0.3rem;">Campus Placement Management & Automated Skill Analytics</p>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; background: var(--bg-app); padding: 0.25rem; border-radius: 8px; border: 1px solid var(--border-subtle);">
+        <button id="tab-btn-login" class="btn btn-primary" style="flex: 1;" onclick="auth.switchAuthMode('login')">Sign In</button>
+        <button id="tab-btn-register" class="btn btn-secondary" style="flex: 1;" onclick="auth.switchAuthMode('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="form-login" onsubmit="auth.handleLogin(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="login-email" class="form-control" placeholder="student@college.edu or hr@company.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem;">Sign In to Portal</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" onsubmit="auth.handleRegister(event)" style="display: none;">
+        <div class="form-group">
+          <label>Full Name / Organization Name</label>
+          <input type="text" id="reg-name" class="form-control" placeholder="Alex Rivera or Google India" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="reg-email" class="form-control" placeholder="alex@college.edu" required>
+        </div>
+        <div class="form-group">
+          <label>Account Role</label>
+          <select id="reg-role" class="form-control" onchange="auth.toggleRegisterFields()">
+            <option value="student">Student (Candidate)</option>
+            <option value="company">Recruiter (Employer)</option>
+          </select>
+        </div>
+
+        <div id="student-extra-fields">
+          <div class="form-group">
+            <label>Branch / Department</label>
+            <select id="reg-branch" class="form-control">
+              <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Artificial Intelligence & Data Science">Artificial Intelligence & Data Science</option>
+              <option value="Electronics & Communication">Electronics & Communication</option>
+              <option value="Electrical Engineering">Electrical Engineering</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Roll Number</label>
+            <input type="text" id="reg-roll" class="form-control" placeholder="2022CS1045">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem;">Create Account</button>
+      </form>
+    </section>
+
+    <!-- DYNAMIC VIEWS CONTAINER -->
+    <div id="app-view-container"></div>
+
+  </main>
+
+  <!-- MODAL: CREATE PLACEMENT DRIVE (Recruiter / Admin) -->
+  <div class="modal-overlay" id="modal-create-drive">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Post New Placement Drive</h3>
+        <button class="modal-close" onclick="app.closeModal('modal-create-drive')">&times;</button>
+      </div>
+      <form onsubmit="companyView.submitNewDrive(event)">
+        <div class="form-group">
+          <label>Drive Title / Job Role</label>
+          <input type="text" id="drive-title" class="form-control" placeholder="e.g. SDE 1 - Web & Microservices" required>
+        </div>
+        <div class="form-group">
+          <label>Job Description</label>
+          <textarea id="drive-desc" class="form-control" rows="3" placeholder="Detail the job responsibilities, project scope, and expectations..." required></textarea>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label>Package (CTC in LPA)</label>
+            <input type="number" step="0.5" id="drive-package" class="form-control" placeholder="e.g. 14.5" required>
+          </div>
+          <div class="form-group">
+            <label>Minimum CGPA</label>
+            <input type="number" step="0.1" id="drive-min-cgpa" class="form-control" value="7.0" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Required Skills (Comma Separated)</label>
+          <input type="text" id="drive-skills" class="form-control" placeholder="JavaScript, Node.js, Express, React, MongoDB, SQL" required>
+        </div>
+        <div class="form-group">
+          <label>Eligible Branches</label>
+          <select id="drive-branches" class="form-control" multiple style="height: 100px;">
+            <option value="All Branches" selected>All Branches</option>
+            <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Artificial Intelligence & Data Science">Artificial Intelligence & Data Science</option>
+            <option value="Electronics & Communication">Electronics & Communication</option>
+          </select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label>Job Type</label>
+            <select id="drive-type" class="form-control">
+              <option value="Full-Time">Full-Time</option>
+              <option value="Internship">Internship</option>
+              <option value="Internship + PPO">Internship + PPO</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" id="drive-location" class="form-control" value="Bengaluru / Remote">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Publish Placement Drive</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: APPLICANTS VIEW & AI MATCH RANKING -->
+  <div class="modal-overlay" id="modal-drive-applicants">
+    <div class="modal-content" style="max-width: 900px;">
+      <div class="modal-header">
+        <h3 id="applicants-modal-title">Drive Applicants</h3>
+        <button class="modal-close" onclick="app.closeModal('modal-drive-applicants')">&times;</button>
+      </div>
+      <div id="applicants-list-container"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- JS Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/studentView.js"></script>
+  <script src="/js/companyView.js"></script>
+  <script src="/js/adminView.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
