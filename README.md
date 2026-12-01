@@ -228,16 +228,6 @@ It aims to reduce manual placement management work while helping students make b
 
 ---
 
-## 👩‍💻 Development Team – Code Catalyst
-
-| Team Member    |
-| -------------- |
-| Akshita Bhatia |
-| Yasha          |
-| Sristhi        |
-| Aryan Sharma   |
-
----
 
 ## 📄 License
 
